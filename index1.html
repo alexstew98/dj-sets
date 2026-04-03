@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sets">
+<meta name="theme-color" content="#080808">
+<title>SETS — DJ Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080808;
+  --s1: #111111;
+  --s2: #1a1a1a;
+  --s3: #222222;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #efefef;
+  --text2: #888;
+  --text3: #444;
+  --accent: #ff3c3c;
+  --accent2: rgba(255,60,60,0.12);
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: 'DM Sans', sans-serif; color: var(--text); display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+
+/* Header */
+.hdr { padding: 14px 16px 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 3px; color: var(--text); }
+.logo span { color: var(--accent); }
+.hdr-right { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; text-align: right; }
+
+/* Tabs */
+.tabs { display: flex; background: var(--s1); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.tab { flex: 1; padding: 11px 4px; background: none; border: none; color: var(--text3); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Scroll */
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.pad { padding: 14px 14px 40px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* Search bar */
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap input { width: 100%; background: var(--s2); border: 1px solid var(--border); border-radius: 24px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px 16px 10px 38px; outline: none; transition: border-color 0.2s; }
+.search-wrap input:focus { border-color: var(--border2); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 15px; pointer-events: none; }
+
+/* Genre pills */
+.genres { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px; scrollbar-width: none; }
+.genres::-webkit-scrollbar { display: none; }
+.genre-pill { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.genre-pill.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* DJ Grid */
+.dj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dj-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 8px; cursor: pointer; transition: all 0.15s; text-align: center; }
+.dj-card:active { border-color: var(--accent); background: var(--s2); }
+.dj-rank { font-family: 'Bebas Neue', sans-serif; font-size: 11px; color: var(--accent); letter-spacing: 1px; margin-bottom: 4px; }
+.dj-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--s3); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--text2); overflow: hidden; border: 1.5px solid var(--border2); }
+.dj-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.dj-name { font-size: 11px; font-weight: 500; color: var(--text); line-height: 1.2; }
+.dj-genre { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* Section label */
+.sec-label { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; margin-bottom: 10px; margin-top: 4px; }
+
+/* Video cards */
+.vid-card { display: flex; gap: 10px; background: var(--s1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s; }
+.vid-card:active { border-color: var(--accent); }
+.vid-thumb { width: 110px; min-width: 110px; height: 62px; border-radius: 6px; background: var(--s3); overflow: hidden; position: relative; }
+.vid-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.vid-thumb .dur { position: absolute; bottom: 3px; right: 3px; background: rgba(0,0,0,0.85); color: white; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: 500; }
+.vid-info { flex: 1; min-width: 0; }
+.vid-title { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+.vid-channel { font-size: 11px; color: var(--text2); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vid-meta { font-size: 10px; color: var(--text3); }
+.vid-meta span { margin-right: 8px; }
+
+/* Player overlay */
+.player-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 100; flex-direction: column; max-width: 480px; margin: 0 auto; }
+.player-overlay.open { display: flex; }
+.player-top { padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.close-btn { background: var(--s2); border: 1px solid var(--border2); color: var(--text); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; flex-shrink: 0; }
+.player-title-wrap { flex: 1; min-width: 0; }
+.player-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-channel { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.yt-frame-wrap { width: 100%; aspect-ratio: 16/9; background: #000; }
+.yt-frame-wrap iframe { width: 100%; height: 100%; border: none; }
+.player-body { flex: 1; overflow-y: auto; padding: 14px; }
+.player-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* DJ detail */
+.dj-detail-header { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.dj-detail-avatar { width: 70px; height: 70px; border-radius: 50%; background: var(--s2); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--text2); border: 2px solid var(--border2); flex-shrink: 0; overflow: hidden; }
+.dj-detail-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.dj-detail-name { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; line-height: 1; }
+.dj-detail-meta { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+/* Loading */
+.loading { text-align: center; padding: 40px 20px; color: var(--text3); }
+.spinner { width: 28px; height: 28px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Empty */
+.empty { text-align: center; padding: 48px 20px; color: var(--text3); font-size: 13px; line-height: 1.7; }
+.empty strong { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--text2); margin-bottom: 6px; }
+
+/* Back btn */
+.back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 14px; }
+
+/* Badge */
+.badge { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.5px; padding: 2px 6px; border-radius: 20px; text-transform: uppercase; }
+.badge.new { background: rgba(255,60,60,0.15); color: var(--accent); }
+.badge.hot { background: rgba(255,160,0,0.15); color: #ffa000; }
+
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">SET<span>S</span></div>
+  <div class="hdr-right">DJ EXPLORER</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('artists',this)">Artists</button>
+  <button class="tab" onclick="showTab('genres',this)">Genres</button>
+  <button class="tab" onclick="showTab('popular',this)">Popular</button>
+  <button class="tab" onclick="showTab('new',this)">New</button>
+</div>
+
+<div class="content">
+
+  <!-- ARTISTS TAB -->
+  <div class="section active pad" id="tab-artists">
+    <div id="artists-list-view">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="artist-search" placeholder="Search DJs..." oninput="filterDJs(this.value)">
+      </div>
+      <div class="genres" id="alpha-filter"></div>
+      <div class="dj-grid" id="dj-grid"></div>
+    </div>
+    <div id="artist-detail-view" style="display:none"></div>
+  </div>
+
+  <!-- GENRES TAB -->
+  <div class="section pad" id="tab-genres">
+    <div id="genres-list-view">
+      <div class="genres" id="genre-pills"></div>
+      <div id="genre-results"></div>
+    </div>
+  </div>
+
+  <!-- POPULAR TAB -->
+  <div class="section pad" id="tab-popular">
+    <div class="sec-label">Most Viewed · Past 30 Days</div>
+    <div id="popular-results"><div class="loading"><div class="spinner"></div>Loading popular sets...</div></div>
+  </div>
+
+  <!-- NEW TAB -->
+  <div class="section pad" id="tab-new">
+    <div class="sec-label">New Sets · Past 30 Days</div>
+    <div id="new-results"><div class="loading"><div class="spinner"></div>Loading new sets...</div></div>
+  </div>
+
+</div>
+
+<!-- VIDEO PLAYER -->
+<div class="player-overlay" id="player">
+  <div class="player-top">
+    <button class="close-btn" onclick="closePlayer()">✕</button>
+    <div class="player-title-wrap">
+      <div class="player-title" id="player-title"></div>
+      <div class="player-channel" id="player-channel"></div>
+    </div>
+  </div>
+  <div class="yt-frame-wrap"><iframe id="yt-iframe" allowfullscreen allow="autoplay"></iframe></div>
+  <div class="player-body">
+    <div class="player-desc" id="player-desc"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'AIzaSyD7_UaSRuYhZo7wUdX24khpWCeAGl6DOCc';
+const BASE = 'https://www.googleapis.com/youtube/v3';
+
+// ── DJ LIST ─────────────────────────────────────────────────────────────
+const DJS = [
+  {rank:1,name:'Martin Garrix',genre:'Big Room / Progressive House'},
+  {rank:2,name:'David Guetta',genre:'Electro House / Commercial'},
+  {rank:3,name:'Armin van Buuren',genre:'Trance'},
+  {rank:4,name:'Dimitri Vegas & Like Mike',genre:'Big Room House'},
+  {rank:5,name:'Hardwell',genre:'Big Room / Dutch House'},
+  {rank:6,name:'Tiësto',genre:'Progressive House / Tech House'},
+  {rank:7,name:'Afrojack',genre:'Dutch House / Electro'},
+  {rank:8,name:'Steve Aoki',genre:'Electro House'},
+  {rank:9,name:'DJ Snake',genre:'Trap / Moombahton'},
+  {rank:10,name:'Marshmello',genre:'Future Bass / EDM'},
+  {rank:11,name:'Kygo',genre:'Tropical House'},
+  {rank:12,name:'Don Diablo',genre:'Future House'},
+  {rank:13,name:'Nicky Romero',genre:'Progressive House'},
+  {rank:14,name:'Eric Prydz',genre:'Progressive House / Techno'},
+  {rank:15,name:'Fisher',genre:'Tech House'},
+  {rank:16,name:'Chris Lake',genre:'Tech House'},
+  {rank:17,name:'John Summit',genre:'Tech House'},
+  {rank:18,name:'Vintage Culture',genre:'Tech House / Melodic'},
+  {rank:19,name:'Charlotte de Witte',genre:'Techno'},
+  {rank:20,name:'Adam Beyer',genre:'Techno'},
+  {rank:21,name:'Amelie Lens',genre:'Techno'},
+  {rank:22,name:'Carl Cox',genre:'Techno / House'},
+  {rank:23,name:'Sven Väth',genre:'Techno'},
+  {rank:24,name:'Nina Kraviz',genre:'Techno / Tech House'},
+  {rank:25,name:'Bicep',genre:'Melodic House & Techno'},
+  {rank:26,name:'Lane 8',genre:'Melodic House & Techno'},
+  {rank:27,name:'Anyma',genre:'Melodic Techno'},
+  {rank:28,name:'Tale Of Us',genre:'Melodic Techno'},
+  {rank:29,name:'Afterlife',genre:'Melodic Techno'},
+  {rank:30,name:'Solomun',genre:'Deep House / Melodic'},
+  {rank:31,name:'Black Coffee',genre:'Afro House / Deep House'},
+  {rank:32,name:'Themba',genre:'Afro House'},
+  {rank:33,name:'DJ Maphorisa',genre:'Amapiano'},
+  {rank:34,name:'Kabza De Small',genre:'Amapiano'},
+  {rank:35,name:'Enrico Sangiuliano',genre:'Techno'},
+  {rank:36,name:'Reinier Zonneveld',genre:'Techno'},
+  {rank:37,name:'Joris Voorn',genre:'Techno / Progressive'},
+  {rank:38,name:'Ben Klock',genre:'Techno'},
+  {rank:39,name:'Marcel Dettmann',genre:'Techno'},
+  {rank:40,name:'Richie Hawtin',genre:'Minimal Techno'},
+  {rank:41,name:'Jeff Mills',genre:'Techno'},
+  {rank:42,name:'Kevin Saunderson',genre:'Techno / House'},
+  {rank:43,name:'Derrick May',genre:'Techno'},
+  {rank:44,name:'Juan Atkins',genre:'Techno'},
+  {rank:45,name:'Underground Resistance',genre:'Techno'},
+  {rank:46,name:'Peggy Gou',genre:'House / Techno'},
+  {rank:47,name:'Seth Troxler',genre:'Techno / House'},
+  {rank:48,name:'Jamie Jones',genre:'Tech House'},
+  {rank:49,name:'Lee Foss',genre:'Tech House'},
+  {rank:50,name:'Hot Since 82',genre:'Tech House'},
+  {rank:51,name:'Patrick Topping',genre:'Tech House'},
+  {rank:52,name:'Green Velvet',genre:'Tech House / Techno'},
+  {rank:53,name:'Marco Carola',genre:'Techno / Minimal'},
+  {rank:54,name:'Pan-Pot',genre:'Techno'},
+  {rank:55,name:'Dixon',genre:'Deep House / Techno'},
+  {rank:56,name:'Âme',genre:'Deep House / Techno'},
+  {rank:57,name:'DJ Tennis',genre:'Deep House'},
+  {rank:58,name:'Maceo Plex',genre:'Techno / House'},
+  {rank:59,name:'Chris Liebing',genre:'Techno'},
+  {rank:60,name:'Dave Clarke',genre:'Techno'},
+  {rank:61,name:'Skrillex',genre:'Dubstep / Bass House'},
+  {rank:62,name:'Diplo',genre:'Moombahton / Trap'},
+  {rank:63,name:'Excision',genre:'Dubstep'},
+  {rank:64,name:'Subtronics',genre:'Riddim / Dubstep'},
+  {rank:65,name:'Virtual Riot',genre:'Dubstep'},
+  {rank:66,name:'Rezz',genre:'Dark Techno / Bass'},
+  {rank:67,name:'Sullivan King',genre:'Metal Dubstep'},
+  {rank:68,name:'Infected Mushroom',genre:'Psytrance'},
+  {rank:69,name:'Vini Vici',genre:'Psytrance'},
+  {rank:70,name:'Astrix',genre:'Psytrance'},
+  {rank:71,name:'Above & Beyond',genre:'Trance'},
+  {rank:72,name:'Paul van Dyk',genre:'Trance'},
+  {rank:73,name:'Sasha',genre:'Progressive House'},
+  {rank:74,name:'John Digweed',genre:'Progressive House'},
+  {rank:75,name:'Paul Oakenfold',genre:'Trance / Progressive'},
+  {rank:76,name:'Ferry Corsten',genre:'Trance'},
+  {rank:77,name:'Markus Schulz',genre:'Trance'},
+  {rank:78,name:'Andy Moor',genre:'Trance'},
+  {rank:79,name:'Aly & Fila',genre:'Uplifting Trance'},
+  {rank:80,name:'Cosmic Gate',genre:'Trance'},
+  {rank:81,name:'Deadmau5',genre:'Progressive House / Techno'},
+  {rank:82,name:'Feed Me',genre:'Electro / Bass'},
+  {rank:83,name:'Knife Party',genre:'Electro House / Dubstep'},
+  {rank:84,name:'Noisia',genre:'Drum & Bass'},
+  {rank:85,name:'Chase & Status',genre:'Drum & Bass'},
+  {rank:86,name:'Andy C',genre:'Drum & Bass'},
+  {rank:87,name:'Goldie',genre:'Drum & Bass'},
+  {rank:88,name:'LTJ Bukem',genre:'Drum & Bass'},
+  {rank:89,name:'Sub Focus',genre:'Drum & Bass'},
+  {rank:90,name:'Netsky',genre:'Drum & Bass'},
+  {rank:91,name:'Flume',genre:'Future Bass / Experimental'},
+  {rank:92,name:'Disclosure',genre:'UK Garage / House'},
+  {rank:93,name:'Four Tet',genre:'Electronic / Ambient'},
+  {rank:94,name:'Nicolas Jaar',genre:'Experimental / Techno'},
+  {rank:95,name:'Caribou',genre:'Psychedelic Electronic'},
+  {rank:96,name:'Tourist',genre:'UK House'},
+  {rank:97,name:'Bonobo',genre:'Downtempo / Electronic'},
+  {rank:98,name:'Jon Hopkins',genre:'Techno / Ambient'},
+  {rank:99,name:'Moderat',genre:'Techno / Electronic'},
+  {rank:100,name:'Apparat',genre:'Techno / Electronic'},
+  {rank:101,name:'Fatboy Slim',genre:'Big Beat / House'},
+  {rank:102,name:'The Chemical Brothers',genre:'Big Beat / Techno'},
+  {rank:103,name:'Orbital',genre:'Techno / Trance'},
+  {rank:104,name:'The Prodigy',genre:'Rave / Big Beat'},
+  {rank:105,name:'Underworld',genre:'Techno / Trance'},
+  {rank:106,name:'Leftfield',genre:'Progressive House / Techno'},
+  {rank:107,name:'Aphex Twin',genre:'IDM / Techno'},
+  {rank:108,name:'Squarepusher',genre:'IDM / Drum & Bass'},
+  {rank:109,name:'Autechre',genre:'IDM'},
+  {rank:110,name:'Boards of Canada',genre:'IDM / Ambient'},
+  {rank:111,name:'Boris Brejcha',genre:'High-Tech Minimal'},
+  {rank:112,name:'UMEK',genre:'Techno'},
+  {rank:113,name:'Speedy J',genre:'Techno'},
+  {rank:114,name:'Surgeon',genre:'Techno'},
+  {rank:115,name:'Blawan',genre:'Techno / Industrial'},
+  {rank:116,name:'Rrose',genre:'Techno'},
+  {rank:117,name:'Function',genre:'Techno'},
+  {rank:118,name:'Ancient Methods',genre:'Industrial Techno'},
+  {rank:119,name:'Paula Temple',genre:'Industrial Techno'},
+  {rank:120,name:'Phase Fatale',genre:'Techno'},
+  {rank:121,name:'Gesaffelstein',genre:'Techno / Electro'},
+  {rank:122,name:'Boys Noize',genre:'Electro / Techno'},
+  {rank:123,name:'Brodinski',genre:'Techno / Electro'},
+  {rank:124,name:'Para One',genre:'Electro / House'},
+  {rank:125,name:'Club des Belugas',genre:'Nu Jazz / Downtempo'},
+  {rank:126,name:'Monika Kruse',genre:'Techno'},
+  {rank:127,name:'Loco Dice',genre:'Techno / Tech House'},
+  {rank:128,name:'Luciano',genre:'Techno / House'},
+  {rank:129,name:'Kerri Chandler',genre:'Deep House'},
+  {rank:130,name:'Larry Heard',genre:'Deep House'},
+  {rank:131,name:'Frankie Knuckles',genre:'House'},
+  {rank:132,name:'Larry Levan',genre:'House'},
+  {rank:133,name:'Ron Hardy',genre:'House'},
+  {rank:134,name:'Marshall Jefferson',genre:'House'},
+  {rank:135,name:'Robert Owens',genre:'Deep House'},
+  {rank:136,name:'Todd Terry',genre:'House'},
+  {rank:137,name:'Louie Vega',genre:'House / Deep House'},
+  {rank:138,name:'Masters At Work',genre:'House'},
+  {rank:139,name:'Roger Sanchez',genre:'House'},
+  {rank:140,name:'Danny Tenaglia',genre:'House / Techno'},
+  {rank:141,name:'Erick Morillo',genre:'House'},
+  {rank:142,name:'Bob Sinclar',genre:'French House'},
+  {rank:143,name:'Joachim Garraud',genre:'Electro House'},
+  {rank:144,name:'Laurent Garnier',genre:'Techno / House'},
+  {rank:145,name:'Daft Punk',genre:'French House / Electro'},
+  {rank:146,name:'DJ Falcon',genre:'French House'},
+  {rank:147,name:'Alan Braxe',genre:'French House'},
+  {rank:148,name:'Etienne de Crécy',genre:'French House'},
+  {rank:149,name:'Cassius',genre:'French House'},
+  {rank:150,name:'Justice',genre:'Electro / French House'},
+  {rank:151,name:'Sebastian',genre:'Electro / French House'},
+  {rank:152,name:'Kavinsky',genre:'Synthwave / Electro'},
+  {rank:153,name:'College',genre:'Synthwave'},
+  {rank:154,name:'Com Truise',genre:'Synthwave'},
+  {rank:155,name:'Carpenter Brut',genre:'Synthwave'},
+  {rank:156,name:'Perturbator',genre:'Darksynth'},
+  {rank:157,name:'Gunship',genre:'Synthwave'},
+  {rank:158,name:'Kaskade',genre:'Progressive House'},
+  {rank:159,name:'BT',genre:'Trance / Progressive'},
+  {rank:160,name:'ATB',genre:'Trance'},
+  {rank:161,name:'Paul Hardcastle',genre:'Electronic'},
+  {rank:162,name:'Sander van Doorn',genre:'Trance / Big Room'},
+  {rank:163,name:'W&W',genre:'Big Room / Trance'},
+  {rank:164,name:'Showtek',genre:'Big Room / Hardstyle'},
+  {rank:165,name:'Headhunterz',genre:'Hardstyle'},
+  {rank:166,name:'Brennan Heart',genre:'Hardstyle'},
+  {rank:167,name:'Wildstylez',genre:'Hardstyle'},
+  {rank:168,name:'Noisecontrollers',genre:'Hardstyle'},
+  {rank:169,name:'Da Tweekaz',genre:'Hardstyle'},
+  {rank:170,name:'Zatox',genre:'Hardstyle'},
+  {rank:171,name:'Angerfist',genre:'Hardcore / Gabber'},
+  {rank:172,name:'Dj Mad Dog',genre:'Hardcore'},
+  {rank:173,name:'The Darkraver',genre:'Gabber'},
+  {rank:174,name:'Paul Elstak',genre:'Gabber / Happy Hardcore'},
+  {rank:175,name:'Dune',genre:'Happy Hardcore'},
+  {rank:176,name:'DJ Hixxy',genre:'Happy Hardcore'},
+  {rank:177,name:'Darren Styles',genre:'Happy Hardcore'},
+  {rank:178,name:'Gammer',genre:'Happy Hardcore'},
+  {rank:179,name:'Clubland X-Treme',genre:'Happy Hardcore'},
+  {rank:180,name:'Basshunter',genre:'Eurodance'},
+  {rank:181,name:'Duke Dumont',genre:'UK House / Deep House'},
+  {rank:182,name:'Hannah Wants',genre:'UK Bass / House'},
+  {rank:183,name:'Eats Everything',genre:'Tech House'},
+  {rank:184,name:'Yousef',genre:'Tech House'},
+  {rank:185,name:'Skream',genre:'Dubstep / House'},
+  {rank:186,name:'Benga',genre:'Dubstep'},
+  {rank:187,name:'Digital Mystikz',genre:'Dubstep'},
+  {rank:188,name:'Burial',genre:'Dubstep / Ambient'},
+  {rank:189,name:'Kode9',genre:'Dubstep / Grime'},
+  {rank:190,name:'Mala',genre:'Dubstep'},
+  {rank:191,name:'Coki',genre:'Dubstep'},
+  {rank:192,name:'Plastician',genre:'Grime / Dubstep'},
+  {rank:193,name:'Wiley',genre:'Grime'},
+  {rank:194,name:'Dizzee Rascal',genre:'Grime'},
+  {rank:195,name:'Stormzy',genre:'Grime'},
+  {rank:196,name:'Aphex Twin',genre:'IDM'},
+  {rank:197,name:'Floating Points',genre:'House / Electronic'},
+  {rank:198,name:'Objekt',genre:'Techno / House'},
+  {rank:199,name:'Shackleton',genre:'Dub Techno'},
+  {rank:200,name:'Basic Channel',genre:'Dub Techno'},
+  {rank:201,name:'Pole',genre:'Dub Techno'},
+  {rank:202,name:'Vladislav Delay',genre:'Dub Techno'},
+  {rank:203,name:'Gas',genre:'Ambient'},
+  {rank:204,name:'William Basinski',genre:'Ambient'},
+  {rank:205,name:'Stars of the Lid',genre:'Ambient'},
+  {rank:206,name:'Hammock',genre:'Ambient'},
+  {rank:207,name:'Tycho',genre:'Downtempo'},
+  {rank:208,name:'Emancipator',genre:'Downtempo'},
+  {rank:209,name:'Ott',genre:'Psydub'},
+  {rank:210,name:'Shpongle',genre:'Psybient'},
+  {rank:211,name:'Younger Brother',genre:'Psybient'},
+  {rank:212,name:'Desert Dwellers',genre:'Psybient'},
+  {rank:213,name:'Bluetech',genre:'Psybient'},
+  {rank:214,name:'Solar Fields',genre:'Ambient Techno'},
+  {rank:215,name:'Carbon Based Lifeforms',genre:'Ambient'},
+  {rank:216,name:'Ultimae Records',genre:'Ambient / Downtempo'},
+  {rank:217,name:'Phutureprimitive',genre:'Psydub'},
+  {rank:218,name:'An-ten-nae',genre:'Psydub'},
+  {rank:219,name:'Gaudi',genre:'Dub / Electronic'},
+  {rank:220,name:'Mad Professor',genre:'Dub'},
+  {rank:221,name:'Lucidflow',genre:'Deep Techno'},
+  {rank:222,name:'BLAWAN',genre:'Industrial Techno'},
+  {rank:223,name:'Dj Stingray',genre:'Electro / Techno'},
+  {rank:224,name:'Drexciya',genre:'Electro'},
+  {rank:225,name:'DJ Stingray 313',genre:'Electro'},
+  {rank:226,name:'Anthony Rother',genre:'Electro'},
+  {rank:227,name:'I-F',genre:'Electro'},
+  {rank:228,name:'Legowelt',genre:'Electro / House'},
+  {rank:229,name:'Clone Records',genre:'Electro / House'},
+  {rank:230,name:'Redshape',genre:'Techno'},
+  {rank:231,name:'Surgeon',genre:'Industrial Techno'},
+  {rank:232,name:'Truncate',genre:'Techno'},
+  {rank:233,name:'Headless Horseman',genre:'Techno'},
+  {rank:234,name:'Paula Temple',genre:'Industrial Techno'},
+  {rank:235,name:'Rebekah',genre:'Techno'},
+  {rank:236,name:'Dax J',genre:'Techno'},
+  {rank:237,name:'DJ Stef',genre:'Techno'},
+  {rank:238,name:'Len Faki',genre:'Techno'},
+  {rank:239,name:'Answer Code Request',genre:'Techno'},
+  {rank:240,name:'Alignment',genre:'Techno'},
+  {rank:241,name:'Johannes Heil',genre:'Techno'},
+  {rank:242,name:'Kobosil',genre:'Techno'},
+  {rank:243,name:'Sam Paganini',genre:'Techno'},
+  {rank:244,name:'Joseph Capriati',genre:'Techno'},
+  {rank:245,name:'Paco Osuna',genre:'Techno / Minimal'},
+  {rank:246,name:'Oscar Mulero',genre:'Techno'},
+  {rank:247,name:'Dj Emerson',genre:'Techno'},
+  {rank:248,name:'Dj Rush',genre:'Techno'},
+  {rank:249,name:'Mark Broom',genre:'Techno'},
+  {rank:250,name:'Neel',genre:'Techno'}
+];
+
+const GENRES = ['All','Tech House','Techno','Trance','Progressive House','Big Room','Melodic Techno','Deep House','Drum & Bass','Dubstep','Hardstyle','Psytrance','Afro House','Future Bass','Electro House'];
+
+const OFFICIAL_TERMS = ['DJ set','live set','festival set','full set','boiler room','fabric','resident advisor','ra.co','mixmag','cercle','tomorrowland','ultra music festival','edc','coachella','awakenings','junction 2','panorama bar','berghain','fabric london','DC-10','paradise ibiza'];
+
+let currentDJs = [...DJS];
+let activeGenreFilter = 'All';
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+function init() {
+  renderDJGrid(DJS);
+  renderGenrePills();
+  buildAlphaFilter();
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id==='popular') loadPopular();
+  if (id==='new') loadNew();
+  if (id==='genres') initGenres();
+}
+
+// ── ARTISTS ───────────────────────────────────────────────────────────────
+function buildAlphaFilter() {
+  const el = document.getElementById('alpha-filter');
+  const letters = ['All', ...new Set(DJS.map(d=>d.name[0].toUpperCase()).sort())];
+  el.innerHTML = letters.map(l => `<button class="genre-pill ${l==='All'?'active':''}" onclick="filterByLetter('${l}',this)">${l}</button>`).join('');
+}
+
+function filterByLetter(l, btn) {
+  document.querySelectorAll('#alpha-filter .genre-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const q = document.getElementById('artist-search').value.toLowerCase();
+  const filtered = DJS.filter(d => (l==='All' || d.name[0].toUpperCase()===l) && (!q || d.name.toLowerCase().includes(q)));
+  renderDJGrid(filtered);
+}
+
+function filterDJs(q) {
+  const filtered = DJS.filter(d => d.name.toLowerCase().includes(q.toLowerCase()));
+  renderDJGrid(filtered);
+}
+
+function renderDJGrid(list) {
+  const el = document.getElementById('dj-grid');
+  if (!list.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>No Results</strong></div>'; return; }
+  el.innerHTML = list.map(dj => {
+    const initials = dj.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div class="dj-card" onclick="viewArtist('${esc(dj.name)}','${esc(dj.genre)}',${dj.rank})">
+      <div class="dj-rank">#${dj.rank}</div>
+      <div class="dj-avatar">${initials}</div>
+      <div class="dj-name">${dj.name}</div>
+      <div class="dj-genre">${dj.genre.split('/')[0].trim()}</div>
+    </div>`;
+  }).join('');
+}
+
+function viewArtist(name, genre, rank) {
+  document.getElementById('artists-list-view').style.display='none';
+  const dv = document.getElementById('artist-detail-view');
+  dv.style.display='block';
+  const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  dv.innerHTML = `
+    <button class="back-btn" onclick="backToArtists()">← Artists</button>
+    <div class="dj-detail-header">
+      <div class="dj-detail-avatar">${initials}</div>
+      <div>
+        <div class="dj-detail-name">${name}</div>
+        <div class="dj-detail-meta">DJ Mag #${rank} · ${genre}</div>
+      </div>
+    </div>
+    <div class="genres" id="artist-filter">
+      <button class="genre-pill active" onclick="loadArtistSets('${esc(name)}','all',this)">All Sets</button>
+      <button class="genre-pill" onclick="loadArtistSets('${esc(name)}','festival',this)">Festival</button>
+      <button class="genre-pill" onclick="loadArtistSets('${esc(name)}','boiler',this)">Boiler Room</button>
+      <button class="genre-pill" onclick="loadArtistSets('${esc(name)}','cercle',this)">Cercle</button>
+      <button class="genre-pill" onclick="loadArtistSets('${esc(name)}','fabric',this)">Fabric</button>
+      <button class="genre-pill" onclick="loadArtistSets('${esc(name)}','mixmag',this)">Mixmag</button>
+    </div>
+    <div id="artist-videos"><div class="loading"><div class="spinner"></div>Loading sets...</div></div>`;
+  loadArtistSets(name, 'all', null);
+}
+
+function backToArtists() {
+  document.getElementById('artists-list-view').style.display='block';
+  document.getElementById('artist-detail-view').style.display='none';
+}
+
+async function loadArtistSets(name, filter, btn) {
+  if (btn) {
+    document.querySelectorAll('#artist-filter .genre-pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const el = document.getElementById('artist-videos');
+  if (!el) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Searching YouTube...</div>';
+
+  const queries = {
+    all: `${name} DJ set OR live set OR festival set`,
+    festival: `${name} festival set Tomorrowland OR Ultra OR EDC OR Coachella OR Creamfields`,
+    boiler: `${name} Boiler Room`,
+    cercle: `${name} Cercle`,
+    fabric: `${name} fabric London set`,
+    mixmag: `${name} Mixmag DJ set`
+  };
+
+  const q = queries[filter] || queries.all;
+  const videos = await searchYT(q, 20);
+  renderVideos(el, videos.filter(v => isOfficialSet(v)));
+}
+
+// ── GENRES ────────────────────────────────────────────────────────────────
+function renderGenrePills() {
+  const el = document.getElementById('genre-pills');
+  el.innerHTML = GENRES.map((g,i) => `<button class="genre-pill ${i===0?'active':''}" onclick="selectGenre('${esc(g)}',this)">${g}</button>`).join('');
+}
+
+function initGenres() {
+  selectGenre('Tech House', document.querySelector('#genre-pills .genre-pill.active'));
+}
+
+async function selectGenre(genre, btn) {
+  document.querySelectorAll('#genre-pills .genre-pill').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const el = document.getElementById('genre-results');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+  const q = genre==='All' ? 'EDM DJ set live 2024 2025' : `${genre} DJ set live 2024 2025`;
+  const videos = await searchYT(q, 20);
+  renderVideos(el, videos.filter(v => isOfficialSet(v)));
+}
+
+// ── POPULAR ───────────────────────────────────────────────────────────────
+async function loadPopular() {
+  const el = document.getElementById('popular-results');
+  if (el.dataset.loaded) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Loading popular sets...</div>';
+  const publishedAfter = new Date(Date.now() - 30*24*60*60*1000).toISOString();
+  const videos = await searchYT('EDM DJ set live festival 2025', 30, { order:'viewCount', publishedAfter });
+  renderVideos(el, videos.filter(v => isOfficialSet(v)).slice(0,20));
+  el.dataset.loaded = '1';
+}
+
+// ── NEW ───────────────────────────────────────────────────────────────────
+async function loadNew() {
+  const el = document.getElementById('new-results');
+  if (el.dataset.loaded) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Loading new sets...</div>';
+  const publishedAfter = new Date(Date.now() - 30*24*60*60*1000).toISOString();
+  const videos = await searchYT('DJ set live 2025 festival OR boiler room OR cercle OR mixmag', 30, { order:'date', publishedAfter });
+  renderVideos(el, videos.filter(v => isOfficialSet(v)).slice(0,20));
+  el.dataset.loaded = '1';
+}
+
+// ── YOUTUBE API ───────────────────────────────────────────────────────────
+async function searchYT(q, maxResults=20, extra={}) {
+  try {
+    const params = new URLSearchParams({
+      part: 'snippet',
+      q,
+      type: 'video',
+      videoDuration: 'long',
+      maxResults,
+      key: API_KEY,
+      ...extra
+    });
+    const res = await fetch(`${BASE}/search?${params}`);
+    const data = await res.json();
+    if (data.error) { console.error('YT API error:', data.error); return []; }
+    const ids = (data.items||[]).map(i=>i.id.videoId).filter(Boolean).join(',');
+    if (!ids) return [];
+    const details = await fetch(`${BASE}/videos?part=snippet,contentDetails,statistics&id=${ids}&key=${API_KEY}`);
+    const ddata = await details.json();
+    return (ddata.items||[]).map(item => ({
+      id: item.id,
+      title: item.snippet.title,
+      channel: item.snippet.channelTitle,
+      thumb: item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url,
+      published: item.snippet.publishedAt,
+      views: parseInt(item.statistics?.viewCount||0),
+      duration: parseDuration(item.contentDetails?.duration||''),
+      description: item.snippet.description?.substring(0,300)
+    }));
+  } catch(e) { console.error(e); return []; }
+}
+
+function parseDuration(iso) {
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return '';
+  const h = parseInt(m[1]||0), min = parseInt(m[2]||0), s = parseInt(m[3]||0);
+  if (h) return `${h}:${String(min).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${min}:${String(s).padStart(2,'0')}`;
+}
+
+function isOfficialSet(v) {
+  const text = (v.title + ' ' + v.channel + ' ' + v.description).toLowerCase();
+  const officialKeywords = ['dj set','live set','festival','boiler room','cercle','mixmag','fabric','tomorrowland','ultra','edc','awakenings','junction 2','ra.co','resident advisor','live at','presents','podcast'];
+  return officialKeywords.some(k => text.includes(k)) && v.duration && !text.includes('reaction') && !text.includes('tutorial') && !text.includes('how to');
+}
+
+function formatViews(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1)+'M views';
+  if (n >= 1000) return Math.round(n/1000)+'K views';
+  return n+' views';
+}
+
+function timeAgo(iso) {
+  const d = new Date(iso), now = Date.now();
+  const diff = now - d.getTime();
+  const days = Math.floor(diff/86400000);
+  if (days < 1) return 'Today';
+  if (days < 7) return days+'d ago';
+  if (days < 30) return Math.floor(days/7)+'w ago';
+  if (days < 365) return Math.floor(days/30)+'mo ago';
+  return Math.floor(days/365)+'y ago';
+}
+
+function renderVideos(el, videos) {
+  if (!videos.length) { el.innerHTML = '<div class="empty"><strong>No Sets Found</strong>Try a different filter or search</div>'; return; }
+  const now = Date.now();
+  el.innerHTML = videos.map(v => {
+    const isNew = new Date(v.published).getTime() > now - 30*24*60*60*1000;
+    const isHot = v.views > 500000;
+    return `<div class="vid-card" onclick="playVideo('${v.id}','${esc(v.title)}','${esc(v.channel)}','${esc(v.description)}')">
+      <div class="vid-thumb">
+        ${v.thumb ? `<img src="${v.thumb}" loading="lazy">` : ''}
+        ${v.duration ? `<span class="dur">${v.duration}</span>` : ''}
+      </div>
+      <div class="vid-info">
+        <div class="vid-title">${v.title} ${isNew?'<span class="badge new">NEW</span>':''} ${isHot?'<span class="badge hot">🔥</span>':''}</div>
+        <div class="vid-channel">${v.channel}</div>
+        <div class="vid-meta">
+          <span>${formatViews(v.views)}</span>
+          <span>${timeAgo(v.published)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PLAYER ────────────────────────────────────────────────────────────────
+function playVideo(id, title, channel, desc) {
+  document.getElementById('player-title').textContent = title;
+  document.getElementById('player-channel').textContent = channel;
+  document.getElementById('player-desc').textContent = desc || '';
+  document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+  document.getElementById('player').classList.add('open');
+}
+
+function closePlayer() {
+  document.getElementById('yt-iframe').src = '';
+  document.getElementById('player').classList.remove('open');
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+init();
+</script>
+</body>
+</html>
